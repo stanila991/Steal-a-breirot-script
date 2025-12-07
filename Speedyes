@@ -1,0 +1,58 @@
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoidRoot = char:WaitForChild("HumanoidRootPart")
+
+-- КНОПКИ
+local teleportBtn = script.Parent:WaitForChild("Teleport")
+local noclipBtn = script.Parent:WaitForChild("Noclip")
+local flyBtn = script.Parent:WaitForChild("Fly")
+
+-- TELEPORT
+teleportBtn.MouseButton1Click:Connect(function()
+    humanoidRoot.CFrame = CFrame.new(-34, 100, 24) -- координаты телепорта
+end)
+
+-- NOCLIP
+local noclip = false
+noclipBtn.MouseButton1Click:Connect(function()
+    noclip = not noclip
+
+    if noclip then
+        noclipBtn.Text = "Noclip: ON"
+    else
+        noclipBtn.Text = "Noclip: OFF"
+    end
+end)
+
+game:GetService("RunService").Stepped:Connect(function()
+    if noclip and char then
+        for _, v in pairs(char:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- FLY
+local flying = false
+flyBtn.MouseButton1Click:Connect(function()
+    flying = not flying
+
+    if flying then
+        flyBtn.Text = "Fly: ON"
+    else
+        flyBtn.Text = "Fly: OFF"
+    end
+
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+    end
+end)
+
+game:GetService("RunService").Heartbeat:Connect(function()
+    if flying then
+        humanoidRoot.Velocity = workspace.CurrentCamera.CFrame.LookVector * 50
+    end
+end)
